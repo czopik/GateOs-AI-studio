@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GateOS - Diagnostyka i Czujniki</title>
+  <link rel="stylesheet" href="/styles.css?v=20261212a">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="GateOS">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 19V7l5-3v15"/>
+            <path d="M8 10h13"/>
+            <path d="M8 15h13"/>
+            <path d="M13 6v13"/>
+            <path d="M18 6v13"/>
+          </svg>
+        </div>
+        <span>GateOS</span>
+      </a>
+      <nav class="nav" aria-label="Nawigacja">
+        <a href="/">Dashboard</a>
+        <a href="/control.html">Sterowanie</a>
+        <a href="/remotes.html">Piloty</a>
+        <a class="active" href="/sensors.html">Diagnostyka</a>
+        <a href="/settings.html">Ustawienia</a>
+      </nav>
+      <button class="topbar-stop" id="globalStopBtn" type="button" aria-label="Awaryjny STOP bramy">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+        <span>STOP</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="page-header">
+      <div>
+        <h1>Diagnostyka systemu i czujniki</h1>
+        <p class="page-subtitle">Pelny podglad bledow sterownika, wejsc krancowek, UART napędu, pamięci ESP32, WiFi oraz logu crashy.</p>
+      </div>
+      <div class="section-actions" style="margin-top:0">
+        <button class="btn ghost" id="diagRefreshBtn" type="button">Odswiez teraz</button>
+        <button class="btn primary" id="diagWifiReconnectBtn" type="button">Polacz WiFi ponownie</button>
+      </div>
+    </div>
+
+    <section class="error-center is-healthy" id="diagErrorCenter" style="margin-top:0">
+      <div class="error-center-head">
+        <div class="error-center-title">
+          <span>Wykryte bledy i ostrzezenia</span>
+          <span class="status-pill ok" id="diagSummaryBadge">BRAK BLEDOW</span>
+        </div>
+        <span class="info-row" id="diagUpdatedAt" style="margin:0">Ostatni odczyt: --</span>
+      </div>
+      <ul class="issue-list" id="diagIssueList">
+        <li class="issue-item ok">
+          <div><strong>Brak aktywnych bledow</strong><span>Oczekiwanie na dane diagnostyczne...</span></div>
+          <span class="issue-tag">OK</span>
+        </li>
+      </ul>
+    </section>
+
+    <div class="grid-3 mt-16">
+      <section class="card">
+        <h2>Limity i wejscia I/O</h2>
+        <div class="status-grid">
+          <div class="status-line"><span>Limits enabled</span><span id="limitsEnabled">-</span></div>
+          <div class="status-line"><span>Limit OPEN enabled</span><span id="limitOpenEnabled">-</span></div>
+          <div class="status-line"><span>Limit CLOSE enabled</span><span id="limitCloseEnabled">-</span></div>
+          <div class="status-line"><span>Limit OPEN</span><span id="limitOpen">-</span></div>
+          <div class="status-line"><span>Limit CLOSE</span><span id="limitClose">-</span></div>
+          <div class="status-line"><span>Limit OPEN raw</span><span id="limitOpenRaw">-</span></div>
+          <div class="status-line"><span>Limit CLOSE raw</span><span id="limitCloseRaw">-</span></div>
+          <div class="status-line"><span>STOP input</span><span id="stopInput">-</span></div>
+          <div class="status-line"><span>Obstacle input</span><span id="obstacleInput">-</span></div>
+          <div class="status-line"><span>Button input</span><span id="buttonInput">-</span></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Fotokomorka i Homing</h2>
+        <div class="status-grid">
+          <div class="status-line"><span>Photocell enabled</span><span id="photocellEnabled">-</span></div>
+          <div class="status-line"><span>Photocell blocked</span><span id="photocellBlocked">-</span></div>
+          <div class="status-line"><span>Photocell raw</span><span id="photocellRaw">-</span></div>
+          <div class="status-line"><span>Homing active</span><span id="homingActive">-</span></div>
+          <div class="status-line"><span>Homing reason</span><span id="homingReason">-</span></div>
+          <div class="status-line"><span>Position certain</span><span id="homingCertain">-</span></div>
+          <div class="status-line"><span>Safety locked</span><span id="homingLocked">-</span></div>
+          <div class="status-line"><span>Safety reason</span><span id="homingSafetyReason">-</span></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>LittleFS i konfiguracja</h2>
+        <div class="status-grid">
+          <div class="status-line"><span>Total (MB)</span><span id="fsTotal">-</span></div>
+          <div class="status-line"><span>Used (MB)</span><span id="fsUsed">-</span></div>
+          <div class="status-line"><span>Free (MB)</span><span id="fsFree">-</span></div>
+          <div class="status-line"><span>Used (%)</span><span id="fsUsedPct">-</span></div>
+          <div class="status-line"><span>Config size</span><span id="fsConfigSize">-</span></div>
+          <div class="status-line"><span>Last save error</span><span id="fsSaveError">-</span></div>
+          <div class="status-line"><span>Remotes save err</span><span id="remotesSaveError">-</span></div>
+          <div class="status-line"><span>JSON parse err</span><span id="jsonParseError">-</span></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="grid-2 mt-16">
+      <section class="card">
+        <h2>Hoverboard UART i Pozycja</h2>
+        <div class="status-grid">
+          <div class="status-line"><span>RPM / Kierunek</span><span id="hbDiagRpm">-</span></div>
+          <div class="status-line"><span>Prad / Bateria</span><span id="hbDiagPower">-</span></div>
+          <div class="status-line"><span>ARM / Charger</span><span id="hbDiagArmed">-</span></div>
+          <div class="status-line"><span>HB Fault</span><span id="hbDiagFault">-</span></div>
+          <div class="status-line"><span>TEL / CMD age</span><span id="hbDiagAges">-</span></div>
+          <div class="status-line"><span>RX lines / Tel / Bad</span><span id="hbDiagRx">-</span></div>
+          <div class="status-line"><span>Utraty ref. Hover</span><span id="hbRefLoss">-</span></div>
+          <div class="status-line"><span>Pozycja Raw / Filt.</span><span id="posRawFiltered">-</span></div>
+          <div class="status-line"><span>Pozycja ctrl (mm)</span><span id="posCtrlMm">-</span></div>
+          <div class="status-line"><span>Blad koncowy (mm)</span><span id="posFinalErr">-</span></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>WiFi Recovery, Runtime i Pamiec</h2>
+        <div class="status-grid">
+          <div class="status-line"><span>WiFi Mode / SSID</span><span id="diagWifiMode">-</span></div>
+          <div class="status-line"><span>IP / RSSI</span><span id="diagWifiIp">-</span></div>
+          <div class="status-line"><span>AP Fallback</span><span id="diagWifiApFallback">-</span></div>
+          <div class="status-line"><span>Licznik reconnect</span><span id="diagWifiReconnects">-</span></div>
+          <div class="status-line"><span>Czas rozlaczenia</span><span id="diagWifiDisconnectMs">-</span></div>
+          <div class="status-line"><span>MQTT status</span><span id="diagMqttState">-</span></div>
+          <div class="status-line"><span>Free / Min Heap</span><span id="diagHeap">-</span></div>
+          <div class="status-line"><span>Max Alloc Heap</span><span id="diagMaxAlloc">-</span></div>
+          <div class="status-line"><span>Boot / Reset</span><span id="diagBootReset">-</span></div>
+          <div class="status-line"><span>Klienci WS / Loop age</span><span id="diagWsLoop">-</span></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="grid-2 mt-16">
+      <section class="card">
+        <h2>Crash Log i OTA Guard</h2>
+        <div class="status-grid">
+          <div class="status-line"><span>Last crash valid</span><span id="crashValid">-</span></div>
+          <div class="status-line"><span>Crash reason</span><span id="crashReason">-</span></div>
+          <div class="status-line"><span>Crash task / PC</span><span id="crashTaskPc">-</span></div>
+          <div class="status-line"><span>Partycja running</span><span id="otaRunningPart">-</span></div>
+          <div class="status-line"><span>Partycja lastGood</span><span id="otaLastGood">-</span></div>
+          <div class="status-line"><span>OTA trial / confirmed</span><span id="otaTrialConfirmed">-</span></div>
+          <div class="status-line"><span>OTA crash count</span><span id="otaCrashCount">-</span></div>
+          <div class="status-line"><span>Firmware build</span><span id="diagBuildInfo">-</span></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Czasy wykonania Loop (us)</h2>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Moduł</th>
+              <th>Wywołania</th>
+              <th>Ostatni (us)</th>
+              <th>Max (us)</th>
+            </tr>
+          </thead>
+          <tbody id="loopTimingBody">
+            <tr><td colspan="4">Oczekiwanie na /api/diagnostics...</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/webui-core.js?v=20261212a"></script>
+  <script src="/sensors.js?v=20261212a"></script>
+</body>
+</html>

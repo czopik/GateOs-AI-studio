@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>GateOS - Sterowanie</title>
+  <link rel="stylesheet" href="/styles.css?v=20261212a">
+</head>
+<body class="control-mobile">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="GateOS">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 19V7l5-3v15"/>
+            <path d="M8 10h13"/>
+            <path d="M8 15h13"/>
+            <path d="M13 6v13"/>
+            <path d="M18 6v13"/>
+          </svg>
+        </div>
+        <span>GateOS</span>
+      </a>
+      <nav class="nav" aria-label="Nawigacja">
+        <a href="/">Dashboard</a>
+        <a class="active" href="/control.html">Sterowanie</a>
+        <a href="/remotes.html">Piloty</a>
+        <a href="/sensors.html">Diagnostyka</a>
+        <a href="/settings.html">Ustawienia</a>
+      </nav>
+      <button class="topbar-stop" id="globalStopBtn" type="button" aria-label="Awaryjny STOP bramy">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+        <span>STOP</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="control-app-shell">
+    <div class="control-primary">
+      <section class="control-card status-card">
+        <div class="status-card-head">
+          <div>
+            <p class="eyebrow">Stan bramy</p>
+            <div class="state-label" id="stateLabel">--</div>
+          </div>
+          <div class="opening-panel">
+            <span class="opening-label">Otwarcie</span>
+            <span class="opening-value" id="posPct">--</span>
+          </div>
+        </div>
+
+        <div class="status-summary">
+          <span class="status-pill ok" id="safetyBadge">OK</span>
+          <span class="status-pill neutral" id="controlBadge">Sterowanie: dozwolone</span>
+        </div>
+
+        <div class="gate-viz">
+          <svg class="gate-viz-svg" viewBox="0 0 560 54" role="img" aria-label="Pozycja skrzydla bramy">
+            <rect x="24" y="32" width="512" height="5" rx="2.5" fill="#1e293b"/>
+            <line id="ctrlPhotocell" x1="24" y1="46" x2="536" y2="46" stroke="#16a34a" stroke-width="2" stroke-dasharray="6 4"/>
+            <rect id="ctrlGateLeaf" x="24" y="12" width="108" height="18" rx="4" fill="#0ea5e9" fill-opacity="0.28" stroke="#38bdf8" stroke-width="2"/>
+            <circle id="ctrlLimitClose" cx="24" cy="21" r="5" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+            <circle id="ctrlLimitOpen" cx="536" cy="21" r="5" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+          </svg>
+          <div class="progress-arc" aria-label="Otwarcie bramy">
+            <div class="progress-arc-fill" id="progressFill"></div>
+          </div>
+          <div class="opening-copy">Otwarcie liczone jest jako 0% zamknieta, 100% otwarta.</div>
+        </div>
+
+        <div class="alert mt-12 hidden" id="ctrlFaultAlert"></div>
+
+        <div class="status-tiles">
+          <div class="status-tile">
+            <span>Krancowka OPEN</span>
+            <strong id="limitOpenValue">--</strong>
+          </div>
+          <div class="status-tile">
+            <span>Krancowka CLOSE</span>
+            <strong id="limitCloseValue">--</strong>
+          </div>
+          <div class="status-tile">
+            <span>Polaczenie</span>
+            <strong id="liveValue">--</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="control-card camera-card" id="cameraCard">
+        <div class="camera-card-head">
+          <div>
+            <p class="camera-kicker">Kamera opcjonalna</p>
+            <h2>Podglad kamery</h2>
+          </div>
+          <span class="status-pill neutral" id="cameraBadge">BRAK URL</span>
+        </div>
+
+        <div class="camera-frame" id="cameraFrame">
+          <img id="cameraImage" alt="Podglad kamery" loading="lazy" referrerpolicy="no-referrer">
+          <iframe id="cameraEmbed" title="Podglad kamery" loading="lazy" referrerpolicy="no-referrer" allow="fullscreen"></iframe>
+          <div class="camera-empty" id="cameraEmpty">
+            <strong id="cameraEmptyTitle">Dodaj lokalny URL snapshotu</strong>
+            <p id="cameraEmptyText">Wklej bezposredni adres JPG lub PNG. Ten adres jest zapisywany tylko lokalnie w tej przegladarce.</p>
+          </div>
+        </div>
+
+        <div class="camera-actions">
+          <a class="btn ghost is-disabled" id="cameraOpenLink" href="#" target="_blank" rel="noreferrer noopener">Otworz kamere w nowej karcie</a>
+          <button class="btn ghost" id="cameraRefreshBtn" type="button">Odswiez</button>
+        </div>
+
+        <details class="advanced camera-config" id="cameraConfig">
+          <summary>Skonfiguruj lokalny URL snapshotu</summary>
+          <div class="field mt-12">
+            <label for="cameraUrlInput">URL snapshotu kamery (JPEG / PNG, localStorage only)</label>
+            <input id="cameraUrlInput" type="url" placeholder="np. http://kamera.local/shot.jpg">
+            <small class="field-note">Obraz ladowany jest bezposrednio przez przegladarke, bez proxy przez ESP32.</small>
+          </div>
+          <div class="section-actions">
+            <button class="btn primary" id="cameraSaveBtn" type="button">Zapisz i odswiez</button>
+            <button class="btn ghost" id="cameraClearBtn" type="button">Wyczysc</button>
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <div class="control-secondary">
+      <section class="control-card action-card">
+        <p class="hold-hint" id="holdHint">Przytrzymaj kciukiem, aby aktywowac</p>
+
+        <button class="hold-button" id="toggleBtn" type="button" aria-label="Otworz lub zamknij brame">
+          <span class="hold-button-track" aria-hidden="true">
+            <span class="hold-button-thumb">
+              <svg class="hold-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 46V20l10-8h16l10 8v26"/>
+                <path d="M24 46V22"/>
+                <path d="M32 46V22"/>
+                <path d="M40 46V22"/>
+                <path d="M48 46V22"/>
+                <path d="M14 30h36"/>
+              </svg>
+            </span>
+          </span>
+          <span class="hold-button-copy">
+            <span class="hold-title" id="toggleTitle">Otworz</span>
+            <span class="hold-subtitle" id="holdStateText">Po 0,5 s wysle TOGGLE</span>
+          </span>
+        </button>
+
+        <div class="controls">
+          <button class="btn ghost" id="ctrlOpenBtn" type="button">Otworz</button>
+          <button class="btn ghost" id="ctrlCloseBtn" type="button">Zamknij</button>
+          <button class="btn warn btn-wide" id="ctrlStopBtn" type="button">STOP awaryjny</button>
+        </div>
+      </section>
+
+      <details class="control-card details-card" open>
+        <summary>Parametry napedu na zywo</summary>
+        <div class="details-grid">
+          <div class="metric-pill">
+            <span>Bateria</span>
+            <strong id="mBat">--</strong>
+          </div>
+          <div class="metric-pill">
+            <span>Prad</span>
+            <strong id="mCurrent">--</strong>
+          </div>
+          <div class="metric-pill">
+            <span>RPM</span>
+            <strong id="mRpm">--</strong>
+          </div>
+          <div class="metric-pill">
+            <span>Dystans</span>
+            <strong id="mDist">--</strong>
+          </div>
+          <div class="metric-pill">
+            <span>ARM</span>
+            <strong id="mArmed">--</strong>
+          </div>
+          <div class="metric-pill">
+            <span>Fault</span>
+            <strong id="mFault">--</strong>
+          </div>
+        </div>
+
+        <div class="status-bar">
+          <span class="chip" id="cWifi">WiFi: --</span>
+          <span class="chip" id="cLimO">OPEN: --</span>
+          <span class="chip" id="cLimC">CLOSE: --</span>
+        </div>
+      </details>
+    </div>
+  </main>
+
+  <nav class="mobile-tabbar" aria-label="Szybka nawigacja">
+    <a class="mobile-tab" href="/">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/>
+      </svg>
+      <span>Dashboard</span>
+    </a>
+    <a class="mobile-tab" href="/remotes.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="5" y="3" width="14" height="18" rx="4"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h6"/>
+      </svg>
+      <span>Piloty</span>
+    </a>
+    <a class="mobile-tab" href="/sensors.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 12h4l3-7 4 14 3-7h4"/>
+      </svg>
+      <span>Diagnostyka</span>
+    </a>
+    <a class="mobile-tab" href="/settings.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3.2"/>
+        <path d="M19.4 15a1 1 0 0 0 .2 1.1l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1 1 0 0 0-1.1-.2 1 1 0 0 0-.6.9V20a2 2 0 1 1-4 0v-.2a1 1 0 0 0-.6-.9 1 1 0 0 0-1.1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1 1 0 0 0 .2-1.1 1 1 0 0 0-.9-.6H4a2 2 0 1 1 0-4h.2a1 1 0 0 0 .9-.6 1 1 0 0 0-.2-1.1l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1 1 0 0 0 1.1.2 1 1 0 0 0 .6-.9V4a2 2 0 1 1 4 0v.2a1 1 0 0 0 .6.9 1 1 0 0 0 1.1-.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1 1 0 0 0-.2 1.1 1 1 0 0 0 .9.6h.2a2 2 0 1 1 0 4h-.2a1 1 0 0 0-.9.6Z"/>
+      </svg>
+      <span>Ustawienia</span>
+    </a>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/webui-core.js?v=20261212a"></script>
+  <script src="/control.js?v=20261212a"></script>
+</body>
+</html>

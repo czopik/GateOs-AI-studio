@@ -1,0 +1,5 @@
+{
+  "name": "GateOS",
+  "description": "ESP32 & STM32 sliding gate controller firmware and live web interface.",
+  "requestFramePermissions": []
+}

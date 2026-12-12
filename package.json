@@ -1,0 +1,17 @@
+{
+  "name": "gateos-web-simulator",
+  "version": "1.0.0",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node esp32/tests/ui/motion-phase.test.js && node esp32/tests/ui/motion-phase.derive.test.js && node --check server.js",
+    "lint": "node --check server.js && node --check esp32/data/script.js && node --check esp32/data/control.js && node --check esp32/data/remotes.js && node --check esp32/data/sensors.js && node --check esp32/data/settings.js && node --check esp32/data/webui-core.js && node --check esp32/data/motion-phase.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "multer": "^2.5.0",
+    "ws": "^8.23.2"
+  }
+}

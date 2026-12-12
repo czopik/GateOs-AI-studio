@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GateOS - Dashboard</title>
+  <link rel="stylesheet" href="/styles.css?v=20261212a">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="GateOS">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 19V7l5-3v15"/>
+            <path d="M8 10h13"/>
+            <path d="M8 15h13"/>
+            <path d="M13 6v13"/>
+            <path d="M18 6v13"/>
+          </svg>
+        </div>
+        <span>GateOS</span>
+      </a>
+      <nav class="nav" aria-label="Nawigacja">
+        <a class="active" href="/">Dashboard</a>
+        <a href="/control.html">Sterowanie</a>
+        <a href="/remotes.html">Piloty</a>
+        <a href="/sensors.html">Diagnostyka</a>
+        <a href="/settings.html">Ustawienia</a>
+      </nav>
+      <button class="topbar-stop" id="globalStopBtn" type="button" aria-label="Awaryjny STOP bramy">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+        <span>STOP</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="page dashboard-page">
+    <div class="grid">
+      <section class="card dashboard-status-card">
+        <div class="status-hero">
+          <div>
+            <div class="status-kicker">Stan bramy</div>
+            <div class="status-big" id="gateState">LADOWANIE</div>
+            <div class="status-summary">
+              <span class="status-pill ok" id="safetyBadge">OK</span>
+              <span class="status-pill neutral" id="controlBadge">Sterowanie: dozwolone</span>
+            </div>
+          </div>
+          <div class="opening-readout">
+            <div class="pct"><span id="gatePercent">--</span>%</div>
+            <div class="label">Otwarcie</div>
+          </div>
+        </div>
+
+        <div class="gate-viz" aria-label="Wizualizacja polozenia bramy">
+          <div class="gate-viz-head">
+            <span>Tor bramy (0% zamknieta · 100% otwarta)</span>
+            <span class="mono" id="gateVizModeLabel">--</span>
+          </div>
+          <svg class="gate-viz-svg" viewBox="0 0 560 72" role="img" aria-label="Pozycja skrzydla bramy">
+            <rect x="24" y="42" width="512" height="6" rx="3" fill="#1e293b"/>
+            <line id="svgPhotocellLine" x1="24" y1="58" x2="536" y2="58" stroke="#16a34a" stroke-width="2" stroke-dasharray="6 4"/>
+            <rect id="gateLeafRect" x="24" y="18" width="210" height="22" rx="4" fill="#0ea5e9" fill-opacity="0.28" stroke="#38bdf8" stroke-width="2"/>
+            <line id="gateTargetMarker" x1="24" y1="12" x2="24" y2="52" stroke="#f8fafc" stroke-width="2" stroke-dasharray="3 3" opacity="0.7"/>
+            <circle id="svgLimitCloseDot" cx="24" cy="29" r="6" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+            <circle id="svgLimitOpenDot" cx="536" cy="29" r="6" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+            <text x="16" y="12" fill="#64748b" font-size="10" font-family="JetBrains Mono, monospace">CLOSE</text>
+            <text x="510" y="12" fill="#64748b" font-size="10" font-family="JetBrains Mono, monospace">OPEN</text>
+          </svg>
+          <div class="progress-track">
+            <div class="progress-bar" id="gateProgress"></div>
+          </div>
+          <div class="progress-label">
+            <span>Pozycja: <strong id="gatePosMeters">--</strong></span>
+            <span>Cel: <strong id="targetPositionValue">-</strong> · Max: <strong id="maxDistanceValue">-</strong></span>
+          </div>
+        </div>
+
+        <div class="chips" aria-label="Status polaczen i wejsc">
+          <span class="chip" id="wifiChip">WiFi: --</span>
+          <span class="chip" id="mqttChip">MQTT: --</span>
+          <span class="chip" id="limitsChip">Limity: --</span>
+          <span class="chip" id="limitOpenChip">OPEN: --</span>
+          <span class="chip" id="limitCloseChip">CLOSE: --</span>
+          <span class="chip" id="photocellChip">Fotokomorka: --</span>
+          <span class="chip" id="uptimeChip">Uptime: --</span>
+          <button class="btn ghost sm hidden" id="wifiReconnectDashBtn" type="button">Polacz WiFi ponownie</button>
+        </div>
+
+        <div class="error-center is-healthy" id="errorCenter">
+          <div class="error-center-head">
+            <div class="error-center-title">
+              <span>Centrum bledow i bezpieczenstwa</span>
+              <span class="status-pill ok" id="errorSummaryBadge">BRAK BLEDOW</span>
+            </div>
+            <a class="btn ghost sm" href="/sensors.html">Pelna diagnostyka</a>
+          </div>
+          <ul class="issue-list" id="issueList">
+            <li class="issue-item ok">
+              <div><strong>Brak aktywnych bledow</strong><span>Wszystkie podsystemy bramy i sieci pracuja poprawnie.</span></div>
+              <span class="issue-tag">OK</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="metric-list">
+          <div class="metric">
+            <div class="label">IP / Tryb WiFi</div>
+            <div class="value"><span id="ipValue">-</span> (<span id="wifiModeValue">-</span>)</div>
+          </div>
+          <div class="metric">
+            <div class="label">Sygnal RSSI</div>
+            <div class="value" id="rssiValue">-</div>
+          </div>
+          <div class="metric">
+            <div class="label">Ostatni pilot</div>
+            <div class="value" id="lastRemoteValue">-</div>
+          </div>
+          <div class="metric">
+            <div class="label">Dystans napędu</div>
+            <div class="value" id="hbDistValue">-</div>
+          </div>
+          <div class="metric">
+            <div class="label">Bateria</div>
+            <div class="value" id="hbBatValue">-</div>
+          </div>
+          <div class="metric">
+            <div class="label">Prad / RPM</div>
+            <div class="value"><span id="hbIAValue">-</span> · <span id="hbRpmValue">-</span></div>
+          </div>
+          <div class="metric">
+            <div class="label">ARM / HB Fault</div>
+            <div class="value"><span id="hbArmedValue">-</span> · <span id="hbFaultValue">-</span></div>
+          </div>
+          <div class="metric">
+            <div class="label">TEL / CMD age</div>
+            <div class="value"><span id="hbTelAgeValue">-</span> / <span id="hbCmdAgeValue">-</span></div>
+          </div>
+          <div class="metric">
+            <div class="label">Powod zatrzymania</div>
+            <div class="value" id="gateStopReasonValue">-</div>
+          </div>
+        </div>
+      </section>
+
+      <div style="display:grid;gap:16px">
+        <section class="card dashboard-controls-card">
+          <div class="card-head">
+            <h2>Sterowanie</h2>
+            <a class="section-shortcut" href="/control.html">Widok mobilny</a>
+          </div>
+          <div class="controls">
+            <button id="openBtn" class="btn primary" type="button" aria-label="Otworz">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>
+              </svg>
+              Otworz
+            </button>
+            <button id="closeBtn" class="btn danger" type="button" aria-label="Zamknij">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 12H5"/><path d="m11 6-6 6 6 6"/>
+              </svg>
+              Zamknij
+            </button>
+            <button id="stopBtn" class="btn warn btn-wide" type="button" aria-label="Stop">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <rect x="6" y="6" width="12" height="12" rx="2"/>
+              </svg>
+              STOP
+            </button>
+            <button id="toggleBtn" class="btn ghost" type="button" aria-label="Toggle">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M7 16V4m0 0L3 8m4-4 4 4M17 8v12m0 0 4-4m-4 4-4-4"/>
+              </svg>
+              Toggle
+            </button>
+            <button id="zeroBtn" class="btn ghost" type="button" aria-label="Ustaw ZERO (stol)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 20h16"/><path d="M12 4v12"/><path d="m8 12 4 4 4-4"/>
+              </svg>
+              ZERO (stol)
+            </button>
+          </div>
+          <div class="toggle-row">
+            <div>
+              <strong>Tryb Toggle</strong>
+              <div class="info-row">Blokuje osobne Otworz/Zamknij, zostawia jeden przycisk Toggle.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggleMode">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="alert mt-12" id="safetyAlert" style="display:none">
+            Wykryto blad lub przeszkode. Akcje moga byc zablokowane.
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>Rejestr bledow i faultow</h2>
+            <a class="btn ghost sm" href="/settings.html#sensors">Konfiguracja limitow</a>
+          </div>
+          <div class="status-grid compact-grid">
+            <div class="status-line"><span>faultSeverity</span><span id="faultSeverityValue">-</span></div>
+            <div class="status-line"><span>faultCode</span><span id="faultCodeValue">-</span></div>
+            <div class="status-line"><span>faultReason</span><span id="faultReasonValue">-</span></div>
+            <div class="status-line"><span>warningCount</span><span id="warningCountValue">-</span></div>
+            <div class="status-line"><span>softFaultCount</span><span id="softFaultCountValue">-</span></div>
+            <div class="status-line"><span>stopReason</span><span id="stopReasonValue">-</span></div>
+            <div class="status-line"><span>Uptime</span><span id="diagUptimeValue">-</span></div>
+            <div class="status-line"><span>Reset reason</span><span id="resetReasonValue">-</span></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="card mt-16">
+      <div class="card-head">
+        <h2>Ostatnie zdarzenia</h2>
+        <div class="field" style="min-width:170px">
+          <select id="eventFilter" aria-label="Filtr zdarzen">
+            <option value="all">Wszystkie poziomy</option>
+            <option value="info">Info</option>
+            <option value="warn">Ostrzezenia</option>
+            <option value="error">Bledy</option>
+          </select>
+        </div>
+      </div>
+      <ul class="event-list" id="eventList"></ul>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/webui-core.js?v=20261212a"></script>
+  <script src="/script.js?v=20261212a"></script>
+</body>
+</html>

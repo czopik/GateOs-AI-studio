@@ -1,0 +1,1022 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GateOS - Ustawienia</title>
+  <link rel="stylesheet" href="/styles.css?v=20261212a">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="GateOS">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 19V7l5-3v15"/>
+            <path d="M8 10h13"/>
+            <path d="M8 15h13"/>
+            <path d="M13 6v13"/>
+            <path d="M18 6v13"/>
+          </svg>
+        </div>
+        <span>GateOS</span>
+      </a>
+      <nav class="nav" aria-label="Nawigacja">
+        <a href="/">Dashboard</a>
+        <a href="/control.html">Sterowanie</a>
+        <a href="/remotes.html">Piloty</a>
+        <a href="/sensors.html">Diagnostyka</a>
+        <a class="active" href="/settings.html">Ustawienia</a>
+      </nav>
+      <button class="topbar-stop" id="globalStopBtn" type="button" aria-label="Awaryjny STOP bramy">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+        <span>STOP</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="page-header">
+      <div>
+        <h1>Konfiguracja systemu</h1>
+        <p class="page-subtitle">Wybierz kategorie po lewej stronie. Zmiany sa walidowane przed zapisem w pamieci ESP32.</p>
+      </div>
+      <div class="section-actions" style="margin-top:0">
+        <a class="btn ghost" href="/remotes.html">Zarzadzaj pilotami</a>
+        <a class="btn ghost" href="/sensors.html">Diagnostyka</a>
+      </div>
+    </div>
+
+    <div class="settings-layout">
+      <aside class="settings-sidebar" aria-label="Kategorie ustawien">
+        <button class="settings-nav-btn active" type="button" data-settings-tab="panel-gate">
+          <span>Brama i Naped</span>
+          <span class="settings-nav-badge">!</span>
+        </button>
+        <button class="settings-nav-btn" type="button" data-settings-tab="panel-motion">
+          <span>Profil Ruchu</span>
+          <span class="settings-nav-badge">!</span>
+        </button>
+        <button class="settings-nav-btn" type="button" data-settings-tab="panel-sensors">
+          <span>Czujniki i Bezp.</span>
+          <span class="settings-nav-badge">!</span>
+        </button>
+        <button class="settings-nav-btn" type="button" data-settings-tab="panel-network">
+          <span>WiFi i MQTT</span>
+          <span class="settings-nav-badge">!</span>
+        </button>
+        <button class="settings-nav-btn" type="button" data-settings-tab="panel-remotes-led">
+          <span>Piloty i LED</span>
+          <span class="settings-nav-badge">!</span>
+        </button>
+        <button class="settings-nav-btn" type="button" data-settings-tab="panel-system">
+          <span>System, OTA i GPIO</span>
+          <span class="settings-nav-badge">!</span>
+        </button>
+      </aside>
+
+      <div class="settings-content">
+        <!-- 1. BRAMA I NAPED -->
+        <div class="settings-panel active" id="panel-gate">
+          <section class="accordion-item open" id="motor">
+            <div class="card">
+              <div class="accordion-header">
+                <div>
+                  <h2>Parametry bramy i kalibracja</h2>
+                  <div class="info-row">Dystans przejazdu, bazowanie, limity oraz kalibracja punktow 0 i MAX.</div>
+                </div>
+              </div>
+              <div class="accordion-content">
+                <div class="form-grid">
+                  <div class="field">
+                    <label>Uzywaj krancowek</label>
+                    <label class="switch">
+                      <input type="checkbox" data-path="limits.enabled">
+                      <span class="slider"></span>
+                    </label>
+                    <small>Gdy wylaczone, krancowki sa ignorowane (soft-limity nadal dzialaja).</small>
+                  </div>
+                  <div class="field">
+                    <label>Max dystans otwarcia (m)</label>
+                    <input type="number" step="0.01" data-type="float" data-path="gate.maxDistance">
+                    <small class="error-msg"></small>
+                  </div>
+                  <div class="field">
+                    <label>Obwod kola (m)</label>
+                    <input type="number" step="0.001" data-type="float" data-path="gate.wheelCircumference">
+                  </div>
+                  <div class="field">
+                    <label>Impulsy / obrot</label>
+                    <input type="number" data-type="int" data-path="gate.pulsesPerRevolution">
+                  </div>
+                  <div class="field">
+                    <label>Timeout ruchu (ms)</label>
+                    <input type="number" data-type="int" data-path="gate.movementTimeout">
+                  </div>
+                  <div class="field">
+                    <label>Timeout homingu startowego (ms)</label>
+                    <input type="number" data-type="int" data-path="gate.startupHomingTimeoutMs">
+                    <small class="error-msg"></small>
+                  </div>
+                  <div class="field">
+                    <label>Skala predkosci homingu (%)</label>
+                    <input type="number" data-type="int" data-path="gate.homingScalePercent">
+                    <small class="error-msg"></small>
+                  </div>
+                  <div class="field">
+                    <label>Auto zamykanie (ms)</label>
+                    <input type="number" data-type="int" data-path="gate.autoCloseDelay">
+                  </div>
+                  <div class="field">
+                    <label>Odwracaj kierunek przy toggle</label>
+                    <label class="switch">
+                      <input type="checkbox" data-path="gate.toggleDirection">
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="section-actions">
+                  <button class="btn ghost" id="gateZeroBtn" type="button">Ustaw aktualna pozycje jako 0</button>
+                  <button class="btn ghost" id="gateMaxBtn" type="button">Ustaw aktualna pozycje jako MAX</button>
+                </div>
+                <div class="section-note warning-note">Kalibracja 0/MAX zmienia zapisane odniesienie pozycji. Uzywaj tylko przy fizycznie potwierdzonej pozycji bramy i zatrzymanym napedzie.</div>
+
+                <h3 class="mt-16">Sterownik napedu i Hover UART</h3>
+                <div class="form-grid">
+                  <div class="field">
+                    <label>Typ sterownika</label>
+                    <select data-path="motor.driverType">
+                      <option value="hover_uart">Hover UART</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>Odwroc kierunek</label>
+                    <label class="switch">
+                      <input type="checkbox" data-path="motor.invertDir">
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                  <div class="field">
+                    <label>UART RX GPIO</label>
+                    <input type="number" data-type="int" data-path="hoverUart.rx">
+                  </div>
+                  <div class="field">
+                    <label>UART TX GPIO</label>
+                    <input type="number" data-type="int" data-path="hoverUart.tx">
+                  </div>
+                  <div class="field">
+                    <label>Baudrate</label>
+                    <input type="number" data-type="int" data-path="hoverUart.baud">
+                  </div>
+                  <div class="field">
+                    <label>Max speed</label>
+                    <input type="number" data-type="int" data-path="hoverUart.maxSpeed">
+                  </div>
+                  <div class="field">
+                    <label>Ramp step</label>
+                    <input type="number" data-type="int" data-path="hoverUart.rampStep">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 2. PROFIL RUCHU -->
+        <div class="settings-panel" id="panel-motion">
+          <section class="accordion-item open" id="motion-profile">
+            <div class="card">
+              <div class="accordion-header">
+                <div>
+                  <h2>Profil ruchu bramy</h2>
+                  <div class="info-row">Prosty: predkosc i charakter. Techniczny: pelne parametry ramp i hamowania.</div>
+                </div>
+              </div>
+              <div class="accordion-content">
+                <div class="field motion-mode-row">
+                  <label>Tryb konfiguracji</label>
+                  <div class="motion-mode-switch" id="motionModeSwitch" role="group" aria-label="Tryb konfiguracji ruchu">
+                    <button type="button" data-motion-mode="simple" aria-pressed="false">Prosty</button>
+                    <button type="button" data-motion-mode="custom" aria-pressed="true">Techniczny</button>
+                  </div>
+                  <input type="hidden" data-path="motion.mode" id="motionModeInput" value="custom">
+                  <div class="error-msg"></div>
+                  <small id="motionModeHint">Prosty ustawia predkosc w % i charakter; techniczny edytuje surowe parametry.</small>
+                </div>
+
+                <div id="motionSimplePanel" class="motion-simple-panel hidden">
+                  <div class="form-grid">
+                    <div class="field">
+                      <label>Predkosc otwierania <span class="motion-pct" id="simpleOpenPct">60%</span></label>
+                      <input type="range" min="10" max="100" step="5" value="60" data-type="int" data-path="motion.simple.speedPctOpen" id="simpleSpeedOpen">
+                      <div class="range-meta"><span>10%</span><span id="simpleOpenRaw">216 j.u.</span><span>100%</span></div>
+                      <div class="error-msg"></div>
+                    </div>
+                    <div class="field">
+                      <label>Osobne ustawienia zamykania</label>
+                      <label class="switch">
+                        <input type="checkbox" data-path="motion.simple.separateClose" id="simpleSeparateClose">
+                        <span class="slider"></span>
+                      </label>
+                      <div class="error-msg"></div>
+                    </div>
+                    <div class="field" id="simpleCloseField">
+                      <label>Predkosc zamykania <span class="motion-pct" id="simpleClosePct">60%</span></label>
+                      <input type="range" min="10" max="100" step="5" value="60" data-type="int" data-path="motion.simple.speedPctClose" id="simpleSpeedClose">
+                      <div class="range-meta"><span>10%</span><span id="simpleCloseRaw">216 j.u.</span><span>100%</span></div>
+                      <div class="error-msg"></div>
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label>Charakterystyka ruchu</label>
+                    <div class="motion-character-cards" id="motionCharacterCards">
+                      <button type="button" class="character-card" data-character="soft" aria-pressed="false">
+                        <strong>Lagodny</strong>
+                        <span>rampa 12% D · zwalnianie 12% D · sila 45%</span>
+                      </button>
+                      <button type="button" class="character-card" data-character="balanced" aria-pressed="false">
+                        <strong>Zrownowazony</strong>
+                        <span>rampa 9% D · zwalnianie 9% D · sila 60%</span>
+                      </button>
+                      <button type="button" class="character-card" data-character="dynamic" aria-pressed="false">
+                        <strong>Dynamiczny</strong>
+                        <span>rampa 6% D · zwalnianie 6% D · sila 75%</span>
+                      </button>
+                    </div>
+                    <input type="hidden" data-path="motion.simple.character" id="motionCharacterInput" value="balanced">
+                    <div class="error-msg"></div>
+                  </div>
+
+                  <div class="motion-simple-summary" id="motionSimpleSummary"></div>
+                </div>
+
+                <div id="motionAdvancedPanel" class="form-grid hidden">
+                  <div class="field">
+                    <label>Max speed open</label>
+                    <input type="number" data-type="int" data-path="motion.advanced.maxSpeedOpen">
+                    <div class="error-msg"></div>
+                  </div>
+                  <div class="field">
+                    <label>Max speed close</label>
+                    <input type="number" data-type="int" data-path="motion.advanced.maxSpeedClose">
+                    <div class="error-msg"></div>
+                  </div>
+                  <div class="field">
+                    <label>Min speed</label>
+                    <input type="number" data-type="int" data-path="motion.advanced.minSpeed">
+                    <div class="error-msg"></div>
+                  </div>
+                  <div class="field">
+                    <label>Ramp open (value)</label>
+                    <input type="number" step="0.01" data-type="float" data-path="motion.advanced.rampOpen.value">
+                    <div class="error-msg"></div>
+                  </div>
+                  <div class="field">
+                    <label>Ramp open mode</label>
+                    <select data-path="motion.advanced.rampOpen.mode">
+                      <option value="distance">Distance</option>
+                      <option value="time">Time</option>
+                    </select>
+                    <div class="error-msg"></div>
+                  </div>
+                  <div class="field">
+                    <label>Ramp close (value)</label>
+                    <input type="number" step="0.01" data-type="float" data-path="motion.advanced.rampClose.value">
+                    <div class="error-msg"></div>
+                  </div>
+                  <div class="field">
+                    <label>Ramp close mode</label>
+                    <select data-path="motion.advanced.rampClose.mode">
+                      <option value="distance">Distance</option>
+                      <option value="time">Time</option>
+                    </select>
+                    <div class="error-msg"></div>
+                  </div>
+                  <div class="field">
+                    <label>Braking start open (m)</label>
+                    <input type="number" step="0.01" data-type="float" data-path="motion.advanced.braking.startDistanceOpen">
+                    <div class="error-msg"></div>
+                  </div>
+                  <div class="field">
+                    <label>Braking start close (m)</label>
+                    <input type="number" step="0.01" data-type="float" data-path="motion.advanced.braking.startDistanceClose">
+                    <div class="error-msg"></div>
+                  </div>
+                  <div class="field">
+                    <label>Braking force</label>
+                    <input type="number" data-type="int" data-path="motion.advanced.braking.force">
+                    <div class="error-msg"></div>
+                  </div>
+                  <div class="field">
+                    <label>Braking mode</label>
+                    <select data-path="motion.advanced.braking.mode">
+                      <option value="coast">Coast</option>
+                      <option value="active">Active</option>
+                      <option value="hold">Hold</option>
+                    </select>
+                    <div class="error-msg"></div>
+                  </div>
+                </div>
+
+                <div class="section-actions">
+                  <button class="btn ghost" id="motionOpenBtn" type="button">Test OPEN</button>
+                  <button class="btn warn" id="motionStopBtn" type="button">Test STOP</button>
+                  <button class="btn ghost" id="motionCloseBtn" type="button">Test CLOSE</button>
+                </div>
+                <div class="info-row mt-12" id="motionDerived"></div>
+
+                <div class="motion-preview" id="motionPreview" hidden>
+                  <div class="motion-preview-head">
+                    <h3>Podglad faz ruchu</h3>
+                    <span class="motion-preview-badge" id="motionPreviewBadge">—</span>
+                  </div>
+                  <div class="phase-legend">
+                    <span><i class="lg-start"></i>rozpedzanie</span>
+                    <span><i class="lg-ride"></i>jazda</span>
+                    <span><i class="lg-decel"></i>zwalnianie</span>
+                    <span><i class="lg-overlap"></i>kolizja stref</span>
+                    <span><i class="lg-nom"></i>punkt nominalny</span>
+                  </div>
+                  <div class="phase-row" data-phase-dir="open">
+                    <div class="phase-row-head">
+                      <strong>Otwieranie</strong>
+                      <span class="phase-summary" data-phase-summary="open">—</span>
+                    </div>
+                    <div class="phase-track" data-phase-track="open">
+                      <div class="phase-seg phase-start" data-phase-seg="start"></div>
+                      <div class="phase-seg phase-ride" data-phase-seg="ride"></div>
+                      <div class="phase-seg phase-decel" data-phase-seg="decel"></div>
+                      <div class="phase-overlap" data-phase-seg="overlap"></div>
+                      <div class="phase-marker" data-phase-seg="marker"></div>
+                    </div>
+                  </div>
+                  <div class="phase-row" data-phase-dir="close">
+                    <div class="phase-row-head">
+                      <strong>Zamykanie</strong>
+                      <span class="phase-summary" data-phase-summary="close">—</span>
+                    </div>
+                    <div class="phase-track" data-phase-track="close">
+                      <div class="phase-seg phase-start" data-phase-seg="start"></div>
+                      <div class="phase-seg phase-ride" data-phase-seg="ride"></div>
+                      <div class="phase-seg phase-decel" data-phase-seg="decel"></div>
+                      <div class="phase-overlap" data-phase-seg="overlap"></div>
+                      <div class="phase-marker" data-phase-seg="marker"></div>
+                    </div>
+                  </div>
+                  <div class="motion-preview-msgs" id="motionPreviewMsgs"></div>
+                  <div class="motion-preview-note" id="motionPreviewNote">Podglad z API (effective).</div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 3. CZUJNIKI I BEZPIECZENSTWO -->
+        <div class="settings-panel" id="panel-sensors">
+          <section class="accordion-item open" id="sensors">
+            <div class="card">
+              <div class="accordion-header">
+                <div>
+                  <h2>Czujniki i bezpieczenstwo</h2>
+                  <div class="info-row">Krancowki, fotokomorka, zabezpieczenie nadpradowe i watchdog.</div>
+                </div>
+              </div>
+              <div class="accordion-content">
+                <h3>Krancowki</h3>
+                <div class="form-grid">
+                  <div class="field">
+                    <label>Limity aktywne</label>
+                    <label class="switch">
+                      <input type="checkbox" data-path="limits.enabled">
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                  <div class="field">
+                    <label>OPEN wlaczone</label>
+                    <label class="switch">
+                      <input type="checkbox" data-path="limits.open.enabled">
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                  <div class="field">
+                    <label>OPEN GPIO</label>
+                    <input type="number" data-type="int" data-path="limits.open.pin">
+                  </div>
+                  <div class="field">
+                    <label>OPEN odwroc logike</label>
+                    <label class="switch">
+                      <input type="checkbox" data-path="limits.open.invert">
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                  <div class="field">
+                    <label>CLOSE wlaczone</label>
+                    <label class="switch">
+                      <input type="checkbox" data-path="limits.close.enabled">
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                  <div class="field">
+                    <label>CLOSE GPIO</label>
+                    <input type="number" data-type="int" data-path="limits.close.pin">
+                  </div>
+                  <div class="field">
+                    <label>CLOSE odwroc logike</label>
+                    <label class="switch">
+                      <input type="checkbox" data-path="limits.close.invert">
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                </div>
+
+                <details class="advanced">
+                  <summary>Zaawansowane: pull mode, debounce i stan krancowek</summary>
+                  <div class="form-grid">
+                    <div class="field">
+                      <label>OPEN pull mode</label>
+                      <select data-path="limits.open.pullMode">
+                        <option value="up">Pull-up</option>
+                        <option value="down">Pull-down</option>
+                        <option value="none">None</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label>OPEN debounce (ms)</label>
+                      <input type="number" data-type="int" data-path="limits.open.debounceMs">
+                    </div>
+                    <div class="field">
+                      <label>CLOSE pull mode</label>
+                      <select data-path="limits.close.pullMode">
+                        <option value="up">Pull-up</option>
+                        <option value="down">Pull-down</option>
+                        <option value="none">None</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label>CLOSE debounce (ms)</label>
+                      <input type="number" data-type="int" data-path="limits.close.debounceMs">
+                    </div>
+                  </div>
+                  <div class="status-grid">
+                    <div class="status-line"><span>OPEN</span><span id="limitOpenStatus">-</span></div>
+                    <div class="status-line"><span>CLOSE</span><span id="limitCloseStatus">-</span></div>
+                  </div>
+                </details>
+
+                <h3 class="mt-16">Fotokomorka</h3>
+                <div class="form-grid">
+                  <div class="field">
+                    <label>Wlaczone</label>
+                    <label class="switch">
+                      <input type="checkbox" data-path="sensors.photocell.enabled">
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                  <div class="field">
+                    <label>GPIO</label>
+                    <input type="number" data-type="int" data-path="sensors.photocell.pin">
+                  </div>
+                  <div class="field">
+                    <label>Odwroc logike</label>
+                    <label class="switch">
+                      <input type="checkbox" data-path="sensors.photocell.invert">
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                </div>
+                <details class="advanced">
+                  <summary>Zaawansowane: fotokomorka</summary>
+                  <div class="form-grid">
+                    <div class="field">
+                      <label>Pull mode</label>
+                      <select data-path="sensors.photocell.pullMode">
+                        <option value="up">Pull-up</option>
+                        <option value="down">Pull-down</option>
+                        <option value="none">None</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label>Debounce (ms)</label>
+                      <input type="number" data-type="int" data-path="sensors.photocell.debounceMs">
+                    </div>
+                  </div>
+                  <div class="status-grid">
+                    <div class="status-line"><span>Stan</span><span id="photocellStatus">-</span></div>
+                  </div>
+                </details>
+
+                <h3 class="mt-16">Zabezpieczenia pradowe i Watchdog</h3>
+                <div class="form-grid">
+                  <div class="field">
+                    <label>Limit pradu (A)</label>
+                    <input type="number" step="0.01" data-type="float" data-path="gate.currentLimitA">
+                  </div>
+                  <div class="field">
+                    <label>Over-current: czas (ms)</label>
+                    <input type="number" step="1" data-type="int" data-path="gate.overCurrentTripMs">
+                  </div>
+                  <div class="field">
+                    <label>Over-current: cooldown (ms)</label>
+                    <input type="number" step="1" data-type="int" data-path="gate.overCurrentCooldownMs">
+                  </div>
+                  <div class="field">
+                    <label>Watchdog</label>
+                    <label class="switch">
+                      <input type="checkbox" data-path="safety.watchdogEnabled">
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                </div>
+
+                <details class="advanced compatibility-block">
+                  <summary>Opcje zgodnosci (compatibility-only)</summary>
+                  <div class="form-grid">
+                    <div class="field">
+                      <label>Over-current: auto-rearm</label>
+                      <label class="switch">
+                        <input type="checkbox" data-path="gate.overCurrentAutoRearm">
+                        <span class="slider"></span>
+                      </label>
+                    </div>
+                    <div class="field">
+                      <label>Over-current: max prob</label>
+                      <input type="number" step="1" data-type="int" data-path="gate.overCurrentMaxAutoRearm">
+                    </div>
+                    <div class="field">
+                      <label>Akcja przy przekroczeniu pradu</label>
+                      <select data-path="gate.overCurrentAction">
+                        <option value="stop">Stop</option>
+                        <option value="reverse">Cofnij</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label>Fotokomorka przy zamykaniu</label>
+                      <select data-path="safety.obstacleAction">
+                        <option value="open">Stop + otwieranie</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label>Cofniecie (cm)</label>
+                      <input type="number" data-type="int" data-path="safety.obstacleReverseCm">
+                    </div>
+                  </div>
+                </details>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 4. WIFI I MQTT -->
+        <div class="settings-panel" id="panel-network">
+          <section class="accordion-item open" id="network">
+            <div class="card">
+              <div class="accordion-header">
+                <div>
+                  <h2>Siec WiFi i MQTT</h2>
+                  <div class="info-row">Konfiguracja sieci domowej, awaryjnego AP fallback, statycznego IP i brokera MQTT.</div>
+                </div>
+                <button class="btn primary sm" id="wifiReconnectBtn" type="button">Polacz WiFi ponownie</button>
+              </div>
+              <div class="accordion-content">
+                <div class="form-grid">
+                  <div class="field">
+                    <label>WiFi SSID</label>
+                    <input type="text" data-path="wifi.ssid" placeholder="Nazwa sieci">
+                    <small class="error-msg" data-error-for="wifi.ssid"></small>
+                  </div>
+                  <div class="field">
+                    <label>WiFi haslo</label>
+                    <input type="password" data-path="wifi.password" placeholder="Haslo sieci">
+                  </div>
+                </div>
+
+                <h3 class="mt-16">AP fallback</h3>
+                <div class="form-grid">
+                  <div class="field">
+                    <label>AP SSID</label>
+                    <input type="text" data-path="wifi.apFallback.ssid" placeholder="GateOS-Setup">
+                  </div>
+                  <div class="field">
+                    <label>AP haslo</label>
+                    <input type="password" data-path="wifi.apFallback.password" placeholder="minimum 8 znakow">
+                  </div>
+                  <div class="field">
+                    <label>Timeout fallback (ms)</label>
+                    <input type="number" data-type="int" data-path="wifi.apFallback.timeoutMs" placeholder="30000">
+                  </div>
+                </div>
+
+                <h3 class="mt-16">Statyczne IP</h3>
+                <div class="form-grid">
+                  <div class="field">
+                    <label>Wlaczone</label>
+                    <label class="switch">
+                      <input type="checkbox" data-path="wifi.staticIp.enabled">
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                  <div class="field">
+                    <label>IP</label>
+                    <input type="text" data-path="wifi.staticIp.ip" placeholder="192.168.1.50">
+                  </div>
+                  <div class="field">
+                    <label>Brama</label>
+                    <input type="text" data-path="wifi.staticIp.gateway" placeholder="192.168.1.1">
+                  </div>
+                  <div class="field">
+                    <label>Maska</label>
+                    <input type="text" data-path="wifi.staticIp.netmask" placeholder="255.255.255.0">
+                  </div>
+                  <div class="field">
+                    <label>DNS1</label>
+                    <input type="text" data-path="wifi.staticIp.dns1" placeholder="1.1.1.1">
+                  </div>
+                  <div class="field">
+                    <label>DNS2</label>
+                    <input type="text" data-path="wifi.staticIp.dns2" placeholder="8.8.8.8">
+                  </div>
+                </div>
+
+                <h3 class="mt-16">MQTT</h3>
+                <div class="form-grid">
+                  <div class="field">
+                    <label>Wlaczone</label>
+                    <label class="switch">
+                      <input type="checkbox" data-path="mqtt.enabled">
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                  <div class="field">
+                    <label>Broker</label>
+                    <input type="text" data-path="mqtt.server" placeholder="192.168.1.10">
+                  </div>
+                  <div class="field">
+                    <label>Port</label>
+                    <input type="number" data-type="int" data-path="mqtt.port" placeholder="1883">
+                  </div>
+                  <div class="field">
+                    <label>User</label>
+                    <input type="text" data-path="mqtt.user">
+                  </div>
+                  <div class="field">
+                    <label>Haslo</label>
+                    <input type="password" data-path="mqtt.password">
+                  </div>
+                  <div class="field">
+                    <label>Topic base</label>
+                    <input type="text" data-path="mqtt.topicBase" placeholder="brama">
+                  </div>
+                  <div class="field">
+                    <label>Retain</label>
+                    <label class="switch">
+                      <input type="checkbox" data-path="mqtt.retain">
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                  <div class="field">
+                    <label>QoS</label>
+                    <select data-path="mqtt.qos" data-type="int">
+                      <option value="0">0</option>
+                      <option value="1">1</option>
+                      <option value="2">2</option>
+                    </select>
+                    <small class="error-msg"></small>
+                  </div>
+                  <div class="field">
+                    <label>LWT topic</label>
+                    <input type="text" data-path="mqtt.lwtTopic">
+                  </div>
+                  <div class="field">
+                    <label>LWT payload</label>
+                    <input type="text" data-path="mqtt.lwtPayload">
+                  </div>
+                </div>
+                <div class="section-actions">
+                  <button class="btn ghost" id="mqttTestBtn" type="button">Test polaczenia MQTT</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 5. PILOTY I LED -->
+        <div class="settings-panel" id="panel-remotes-led">
+          <section class="accordion-item open" id="remotes">
+            <div class="card">
+              <div class="accordion-header">
+                <div>
+                  <h2>Odbiornik RF (HCS301)</h2>
+                  <div class="info-row">Ochrona anty-powtorzeniowa i okno kodu kroczacego.</div>
+                </div>
+                <a class="btn primary sm" href="/remotes.html">Otworz kreator pilotow</a>
+              </div>
+              <div class="accordion-content">
+                <div class="form-grid">
+                  <div class="field">
+                    <label>Anti-repeat (ms)</label>
+                    <input type="number" data-type="int" data-path="remotes.antiRepeatMs">
+                  </div>
+                  <div class="field">
+                    <label>Anti-replay</label>
+                    <label class="switch">
+                      <input type="checkbox" data-path="remotes.antiReplay">
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                  <div class="field">
+                    <label>Replay window</label>
+                    <input type="number" data-type="int" data-path="remotes.replayWindow">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="accordion-item open" id="diagnostyka">
+            <div class="card">
+              <div class="accordion-header">
+                <div>
+                  <h2>Sygnalizacja LED WS2812</h2>
+                  <div class="info-row">Paski LED statusu bramy, segmenty i tryb nocny.</div>
+                </div>
+              </div>
+              <div class="accordion-content">
+                <div class="form-grid">
+                  <div class="field">
+                    <label>Wlaczone</label>
+                    <label class="switch">
+                      <input type="checkbox" data-path="led.enabled">
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                  <div class="field">
+                    <label>Typ</label>
+                    <select data-path="led.type">
+                      <option value="ws2812">WS2812</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>GPIO</label>
+                    <input type="number" data-type="int" data-path="led.pin">
+                  </div>
+                  <div class="field">
+                    <label>Liczba diod</label>
+                    <input type="number" data-type="int" data-path="led.count">
+                    <small class="error-msg"></small>
+                  </div>
+                  <div class="field">
+                    <label>Jasnosc (0-100)</label>
+                    <input type="number" data-type="int" data-path="led.brightness">
+                    <small class="error-msg"></small>
+                  </div>
+                  <div class="field">
+                    <label>Kolejnosc kolorow</label>
+                    <select data-path="led.colorOrder">
+                      <option value="GRB">GRB</option>
+                      <option value="RGB">RGB</option>
+                      <option value="BRG">BRG</option>
+                      <option value="RBG">RBG</option>
+                      <option value="GBR">GBR</option>
+                      <option value="BGR">BGR</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>Tryb domyslny</label>
+                    <select data-path="led.defaultMode">
+                      <option value="status">Status</option>
+                      <option value="off">Off</option>
+                      <option value="stealth">Stealth</option>
+                      <option value="idle">Idle</option>
+                      <option value="stopped">Stopped</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>Szybkosc animacji (1-100)</label>
+                    <input type="number" data-type="int" data-path="led.animSpeed">
+                    <small class="error-msg"></small>
+                  </div>
+                  <div class="field">
+                    <label>Segmenty (start:len)</label>
+                    <input type="text" id="ledSegments" placeholder="0:8,8:8">
+                    <small>Opcjonalnie, max 8 segmentow.</small>
+                  </div>
+                </div>
+
+                <h3 class="mt-16">Tryb nocny</h3>
+                <div class="form-grid">
+                  <div class="field">
+                    <label>Wlaczone</label>
+                    <label class="switch">
+                      <input type="checkbox" data-path="led.nightMode.enabled">
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                  <div class="field">
+                    <label>Jasnosc nocna (0-100)</label>
+                    <input type="number" data-type="int" data-path="led.nightMode.brightness">
+                    <small class="error-msg"></small>
+                  </div>
+                  <div class="field">
+                    <label>Od (HH:MM)</label>
+                    <input type="text" data-path="led.nightMode.from" placeholder="22:00">
+                  </div>
+                  <div class="field">
+                    <label>Do (HH:MM)</label>
+                    <input type="text" data-path="led.nightMode.to" placeholder="06:00">
+                  </div>
+                </div>
+                <div class="section-actions">
+                  <button class="btn ghost" id="ledTestBtn" type="button">Test LED</button>
+                  <button class="btn ghost" id="ledStealthBtn" type="button">Stealth mode</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- 6. SYSTEM, OTA I GPIO -->
+        <div class="settings-panel" id="panel-system">
+          <section class="accordion-item open" id="system-auth">
+            <div class="card">
+              <div class="accordion-header">
+                <div>
+                  <h2>Dostep i urzadzenie</h2>
+                  <div class="info-row">Token API, nazwa hosta i port serwera WWW.</div>
+                </div>
+              </div>
+              <div class="accordion-content">
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="apiToken">Token API (autoryzacja)</label>
+                    <input id="apiToken" type="password" placeholder="np. gateos123" data-path="security.apiToken">
+                    <small>Po ustawieniu tokenu API przegladarka wysyla go w naglowku X-Api-Key.</small>
+                  </div>
+                  <div class="field">
+                    <label>Hostname (mDNS / OTA)</label>
+                    <input type="text" data-path="device.hostname" placeholder="gateos">
+                  </div>
+                  <div class="field">
+                    <label>Port WWW</label>
+                    <input type="number" data-type="int" data-path="device.webPort" placeholder="80">
+                    <small class="error-msg"></small>
+                  </div>
+                  <div class="field">
+                    <label>Lokalny URL urzadzenia</label>
+                    <input type="url" data-path="device.localBaseUrl" placeholder="http://192.168.1.44:8080">
+                    <small class="error-msg"></small>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div class="section-note warning-note" id="otaEnabledBanner" style="display:none;margin-top:0">OTA wlaczone i gotowe do aktualizacji.</div>
+
+          <section class="accordion-item open" id="ota">
+            <div class="card">
+              <div class="accordion-header">
+                <div>
+                  <h2>Aktualizacje firmware (OTA)</h2>
+                  <div class="info-row">Wgrywanie nowego pliku .bin bezposrednio przez przegladarke lub ArduinoOTA.</div>
+                </div>
+              </div>
+              <div class="accordion-content">
+                <div class="form-grid">
+                  <div class="field">
+                    <label>OTA wlaczone</label>
+                    <label class="switch">
+                      <input type="checkbox" data-path="ota.enabled">
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                  <div class="field">
+                    <label>Port OTA</label>
+                    <input type="number" data-type="int" data-path="ota.port">
+                  </div>
+                  <div class="field">
+                    <label>Haslo OTA</label>
+                    <input type="password" data-path="ota.password">
+                  </div>
+                </div>
+
+                <div class="status-grid mt-12">
+                  <div class="status-line"><span>Status OTA</span><span id="otaStatus">-</span></div>
+                  <div class="status-line"><span>Postep OTA</span><span id="otaProgress">-</span></div>
+                  <div class="status-line"><span>Firmware</span><span id="otaFwVersion">-</span></div>
+                  <div class="status-line"><span>Uptime</span><span id="otaUptime">-</span></div>
+                  <div class="status-line"><span>IP</span><span id="otaIp">-</span></div>
+                  <div class="status-line"><span>Free sketch space</span><span id="otaFreeSketch">-</span></div>
+                </div>
+                <div class="info-row mt-12" id="otaErrorLine" style="color:var(--danger-bright)"></div>
+
+                <div class="section-actions">
+                  <button class="btn primary" id="otaUploadBtn" type="button">Wybierz plik firmware (.bin)</button>
+                  <input type="file" id="otaUploadFile" accept=".bin" style="display:none">
+                  <span class="info-row" id="otaUploadFileName" style="margin:0"></span>
+                </div>
+                <div id="otaUploadProgress" class="mt-12" style="display:none">
+                  <div class="ota-bar-track">
+                    <div class="ota-bar-fill" id="otaUploadBar"></div>
+                  </div>
+                  <div class="info-row" id="otaUploadStatus" style="margin:0"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="accordion-item open" id="backup">
+            <div class="card">
+              <div class="accordion-header">
+                <div>
+                  <h2>Backup, Restore i Restart</h2>
+                  <div class="info-row">Eksport/import pliku config.json, restart oraz reset do ustawien fabrycznych.</div>
+                </div>
+              </div>
+              <div class="accordion-content">
+                <div class="section-actions" style="margin-top:0">
+                  <button class="btn ghost" id="exportBtn" type="button">Eksport config.json</button>
+                  <button class="btn ghost" id="importBtn" type="button">Import config.json</button>
+                  <button class="btn warn" id="rebootBtn" type="button">Restart urzadzenia</button>
+                  <button class="btn danger" id="factoryBtn" type="button">Reset fabryczny</button>
+                  <input type="file" id="importFile" accept="application/json" style="display:none">
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="accordion-item open" id="gpio">
+            <div class="card">
+              <div class="accordion-header">
+                <div>
+                  <h2>Mapa pinow GPIO</h2>
+                  <div class="info-row">Zaawansowane przypisanie pinow (walidacja blokuje piny flash 6-11).</div>
+                </div>
+              </div>
+              <div class="accordion-content">
+                <div class="form-grid">
+                  <div class="field"><label>PWM</label><input type="number" data-type="int" data-path="gpio.pwm"></div>
+                  <div class="field"><label>DIR</label><input type="number" data-type="int" data-path="gpio.dir"></div>
+                  <div class="field"><label>EN</label><input type="number" data-type="int" data-path="gpio.en"></div>
+                  <div class="field"><label>Koncowka OPEN</label><input type="number" data-type="int" data-path="gpio.limitOpen"></div>
+                  <div class="field"><label>Koncowka CLOSE</label><input type="number" data-type="int" data-path="gpio.limitClose"></div>
+                  <div class="field"><label>Przycisk lokalny</label><input type="number" data-type="int" data-path="gpio.button"></div>
+                  <div class="field"><label>STOP</label><input type="number" data-type="int" data-path="gpio.stop"></div>
+                  <div class="field"><label>Przeszkoda</label><input type="number" data-type="int" data-path="gpio.obstacle"></div>
+                  <div class="field"><label>HCS301</label><input type="number" data-type="int" data-path="gpio.hcs"></div>
+                  <div class="field"><label>LED</label><input type="number" data-type="int" data-path="gpio.led"></div>
+                  <div class="field">
+                    <label>Invert limit OPEN</label>
+                    <label class="switch"><input type="checkbox" data-path="gpio.limitOpenInvert"><span class="slider"></span></label>
+                  </div>
+                  <div class="field">
+                    <label>Invert limit CLOSE</label>
+                    <label class="switch"><input type="checkbox" data-path="gpio.limitCloseInvert"><span class="slider"></span></label>
+                  </div>
+                  <div class="field">
+                    <label>Invert button</label>
+                    <label class="switch"><input type="checkbox" data-path="gpio.buttonInvert"><span class="slider"></span></label>
+                  </div>
+                  <div class="field">
+                    <label>Invert obstacle</label>
+                    <label class="switch"><input type="checkbox" data-path="gpio.obstacleInvert"><span class="slider"></span></label>
+                  </div>
+                  <div class="field">
+                    <label>Invert DIR</label>
+                    <label class="switch"><input type="checkbox" data-path="gpio.dirInvert"><span class="slider"></span></label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <div class="dirty-bar hidden" id="dirtyBar">
+      <div><strong>Niezapisane zmiany</strong> · kliknij Zapisz, aby zastosowac na urzadzeniu</div>
+      <div class="section-actions">
+        <button class="btn primary" id="saveBtn" type="button">Zapisz zmiany</button>
+        <button class="btn ghost" id="discardBtn" type="button">Cofnij</button>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal" id="confirmModal" aria-hidden="true">
+    <div class="modal-card">
+      <h3>Potwierdzenie</h3>
+      <p id="confirmText">Czy na pewno?</p>
+      <div class="section-actions mt-16">
+        <button class="btn danger" id="confirmYes" type="button">Tak</button>
+        <button class="btn ghost" id="confirmNo" type="button">Anuluj</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/motion-phase.js?v=20261212a"></script>
+  <script src="/webui-core.js?v=20261212a"></script>
+  <script src="/settings.js?v=20261212a"></script>
+</body>
+</html>
